@@ -347,7 +347,8 @@ Read [SECURITY.md](SECURITY.md) before production deployment.
 ## Repository workflows
 
 - `CI`: Node.js 20/22/24 and Python 3.11/3.12/3.13/3.14 tests, lint, formatting,
-  package audit, executable smoke checks, and repository validation.
+  package audit, executable smoke checks, and repository validation. Markdown
+  lint runs on Node.js 22/24; Node.js 20 checks use runtime dependencies only.
 - `CodeQL`: JavaScript/TypeScript and Python analysis.
 - `Secret Scan`: full-history Gitleaks scan on pushes, pull requests, and a weekly schedule.
 - `Dependabot`: weekly GitHub Actions, npm, and pip update pull requests.

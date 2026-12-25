@@ -2,7 +2,8 @@
 
 ## Development setup
 
-Use Node.js 20 or newer and Python 3.11 or newer.
+Use Node.js 22 or newer for development (Markdown lint requires it), and Python
+3.11 or newer. Runtime support includes Node.js 20.
 
 ```bash
 npm ci
@@ -14,6 +15,7 @@ Run the same checks required by CI:
 
 ```bash
 npm run check
+npm run lint:markdown
 npm audit --audit-level=moderate
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
