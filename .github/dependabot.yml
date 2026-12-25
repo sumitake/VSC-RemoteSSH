@@ -19,6 +19,10 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     labels: ["dependencies", "javascript"]
+    groups:
+      dev-tunnels:
+        patterns:
+          - "@microsoft/dev-tunnels-*"
 
   - package-ecosystem: pip
     directory: /
