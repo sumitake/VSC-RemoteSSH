@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Documented bounded client-side checks for Linux boot identity, storage, clock and systemd services after reconnecting.
 - Updated repository branding, links, clone instructions, and service checkout paths for VSC-RemoteSSH.
 
 ## [0.1.0] - 2026-07-11
