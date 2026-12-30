@@ -201,6 +201,68 @@ A production monitor should distinguish:
 - TCP port open but RPC protocol unhealthy;
 - RPC healthy but the requested remote dependency unhealthy.
 
+### Inspect a Linux host after a reboot
+
+Run these checks **on the client** from the project directory. Set the port to
+the expected loopback listener. Each call runs one command directly on the host.
+No new remote agent, shell, environment forwarding or elevated privileges are
+needed. Keep the default safe output renderer.
+
+```bash
+port=45001
+host_check() (
+  if result=$(.venv/bin/remote-ssh-tunnel-rpc --port "$port" --connect-timeout 5 \
+      --deadline 15 --max-output-bytes 4096 -- "$@"); then
+    printf '%s\n' "$result"
+  else
+    rc=$?
+    printf 'Check failed for %s (exit %s)\n' "$1" "$rc" >&2
+    return "$rc"
+  fi
+)
+host_check /usr/bin/hostname
+host_check /usr/bin/id -un
+host_check /usr/bin/cat /proc/sys/kernel/random/boot_id
+host_check /usr/bin/uname -r
+host_check /usr/bin/date -u
+host_check /usr/bin/timedatectl show -p NTPSynchronized
+host_check /usr/bin/findmnt -n -o FSTYPE,OPTIONS /
+host_check /usr/bin/df -P /
+host_check /usr/bin/df -Pi /
+```
+
+Verify the hostname and account against the deployment inventory. Compare the
+boot ID with the previous observation, UTC with the client clock, and the
+kernel with the expected version. Check root mount options, free space and
+free inodes. The commands assume a systemd host with merged `/usr`.
+
+Check each data directory independently after checking the root filesystem.
+For example, run the following if the host has a `/home` directory. Repeat
+with `/var` if present. A missing directory or a failed request then affects
+only that path's result.
+
+```bash
+host_check /usr/bin/df -P /home
+host_check /usr/bin/df -Pi /home
+```
+
+For a system service, substitute the actual unit name. Check user units with
+`systemctl --user` from a login session with access to the user bus. Use selected
+properties to avoid displaying command lines, logs or environment variables.
+
+```bash
+host_check /usr/bin/systemctl show -p LoadState -p UnitFileState \
+  -p ActiveState -p SubState -p NRestarts example.service
+```
+
+Run these interactively, one at a time. With `set -e`, a failed check can end a script early. The wrapper prints standard output only on success. Check each result independently. A missing unit can return exit code zero with
+`LoadState=not-found`. Require `LoadState=loaded` and the intended activation
+state. For a continuously running daemon, expect `active`, `running` and a
+stable restart count. Confirm application health separately. Discard partial
+output on any failed call, including a deadline (75) or output limit (74).
+If the host cannot boot far enough to start the tunnel, use local console or
+out-of-band access.
+
 ## Failure and recovery matrix
 
 | Failure | Expected behavior | Operator action if persistent |
